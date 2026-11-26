@@ -1,5 +1,8 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { ProductSkuInput } from '../../components/ProductPicker';
+import { ProductStripInput } from '../../components/ProductStripPicker';
+import { BlogProductPreview } from '../../components/StripEntryPreview';
+import { skuSubtitle } from '../../components/strip-row-label';
 
 /**
  * The shared `of` members for EVERY product strip array — the blog body's
@@ -24,9 +27,17 @@ export const productStripEntryMembers = [
   }),
 ];
 
+/**
+ * The shared INPUT for every product strip array (UX-300): the search box that
+ * stays open after a pick, rendered above the Studio's own list. One object so
+ * the five strip fields cannot drift; it changes how an entry is added, never
+ * what is stored (see sanity/components/ProductStripPicker.tsx).
+ */
+export const productStripEntryComponents = { input: ProductStripInput };
+
 /** Shared field description for the strip arrays (kept in one place). */
 export const productStripEntryDescription =
-  'Add a Geiger product by SKU (the "Product" entry — prices and links pull live from the catalog), or reference one of your own Product Pages (links to its /products page) or Custom Products (links to its external URL). Manual title/image/URL fields on the "Product" entry are the fallback when no SKU is set.';
+  'Use the search box to add products: type once, then click each one you want. Geiger products and your own Product Pages and Custom Products are in the same list, and the list stays open while you keep clicking. Geiger prices and links pull live from the catalog; your own Product Pages link to their /products page. "Add item" is still there for a manual card (title, image and link).';
 
 /**
  * A single product entry — SKU-backed (live data pulled from the Geiger catalog
@@ -77,13 +88,22 @@ export const blogProduct = defineType({
         'External link. Geiger URLs are automatically rewritten through the affiliate host.',
     }),
   ],
+  // UX-301: the row of a Geiger entry shows the product's NAME, looked up in
+  // the build-time product list by the preview component. `prepare` cannot do
+  // it (it is synchronous and sees only the stored fields, and a Geiger entry
+  // stores only its SKU), so it returns what it always returned, plus the SKU
+  // for the component to look up. Display only: no field is added and nothing
+  // is written; the name is never stored in `title`, which is the manual
+  // fallback card's title.
+  components: { preview: BlogProductPreview },
   preview: {
     select: { sku: 'sku', title: 'title', image: 'image' },
     prepare({ sku, title, image }) {
       return {
         title: title || sku || 'Untitled product',
-        subtitle: sku ? `SKU: ${sku}` : 'Manual entry',
+        subtitle: sku ? skuSubtitle(sku) : 'Manual entry',
         media: image,
+        sku,
       };
     },
   },
@@ -105,6 +125,7 @@ export default defineType({
       title: 'Products',
       type: 'array',
       of: productStripEntryMembers,
+      components: productStripEntryComponents,
       description: productStripEntryDescription,
     }),
   ],

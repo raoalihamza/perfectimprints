@@ -1,5 +1,9 @@
 import { defineField, defineType } from 'sanity';
-import { productStripEntryDescription, productStripEntryMembers } from './blog-products';
+import {
+  productStripEntryComponents,
+  productStripEntryDescription,
+  productStripEntryMembers,
+} from './blog-products';
 import portfolioGallery from './portfolio-gallery';
 import { inlineImageAlignField, inlineImageSizeField } from './inline-image-fields';
 
@@ -421,6 +425,7 @@ export const productStrip = defineType({
       title: 'Products',
       type: 'array',
       of: productStripEntryMembers,
+      components: productStripEntryComponents,
       description: `${productStripEntryDescription} The AI pre-fills SKU entries; add or remove any.`,
     }),
     hiddenField,

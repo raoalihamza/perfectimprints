@@ -2,6 +2,7 @@ import { defineField, defineType } from 'sanity';
 import { CategoryPicker, CategorySlugInput } from '../../components/CategoryPicker';
 import { ProductSkuPicker } from '../../components/ProductPicker';
 import { portableBody } from '../objects/page-sections';
+import { productStripEntryComponents } from '../objects/blog-products';
 
 /**
  * Custom product DETAIL page (P2-CP-001 part 1). Deliberately SEPARATE from
@@ -623,8 +624,11 @@ export default defineType({
           to: [{ type: 'customProduct' }, { type: 'productPage' }],
         },
       ],
+      // UX-300: the shared search box that stays open after a pick (the same
+      // input the four other product strips use). What is stored is unchanged.
+      components: productStripEntryComponents,
       description:
-        'Pinned to the FRONT of the carousel, before the automatic matches. Add a Geiger product by SKU (the "Product" entry), or reference one of your own Custom Products / Product Pages.',
+        'Pinned to the FRONT of the carousel, before the automatic matches. Use the search box to add products: type once, then click each one you want. Geiger products and your own Product Pages and Custom Products are in the same list, and the list stays open while you keep clicking. "Add item" is still there for a manual card.',
     }),
     defineField({
       name: 'relatedVideos',

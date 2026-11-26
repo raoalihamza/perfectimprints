@@ -253,6 +253,9 @@ describe('no source file outside the helper constructs a strip entry (FIX-872)',
       'scripts/ai-pipeline/verify-blog-engine.ts',
       'scripts/quick-quote/verify-q170.ts',
       'sanity/schemas/objects/blog-products.ts',
+      // UX-300: the product-strip picker, the first HAND writer of strip entries.
+      'sanity/components/strip-picker-model.ts',
+      'sanity/components/ProductStripPicker.tsx',
     ]) {
       expect(files, writer).toContain(writer);
     }
@@ -284,9 +287,100 @@ describe('no source file outside the helper constructs a strip entry (FIX-872)',
       'scripts/migrations/repair-strip-product-refs.ts',
       'scripts/quick-quote/verify-q170.ts',
       'scripts/ai-pipeline/verify-blog-engine.ts',
+      'sanity/components/strip-picker-model.ts',
     ]) {
       expect(stripComments(read(writer)), writer).toMatch(/strip-entry-write'/);
     }
+  });
+
+  // -------------------------------------------------------------------------
+  // UX-300: the product-strip picker. Until this ticket every strip entry a
+  // PERSON added was written by the Studio's own inputs, which cannot get the
+  // shape wrong. The picker is a custom input that writes entries itself, so
+  // it is the first place a Product Page could be stored by hand as a
+  // `custom-<id>` SKU, which is FIX-870 exactly. The repo scan above already
+  // fails on a literal; these pin the path the picker actually takes.
+  // -------------------------------------------------------------------------
+  describe('the product-strip picker writes through the helper and nothing else (UX-300)', () => {
+    const MODEL = 'sanity/components/strip-picker-model.ts';
+    const COMPONENT = 'sanity/components/ProductStripPicker.tsx';
+    const model = stripComments(read(MODEL));
+    const component = stripComments(read(COMPONENT));
+
+    /** How many times a plain piece of text occurs (no regex, so no escaping to get wrong). */
+    const count = (code: string, piece: string) => code.split(piece).length - 1;
+
+    it('the model builds an entry with stripEntryForSuggestion, in exactly one place', () => {
+      expect(count(model, 'stripEntryForSuggestion(')).toBe(1);
+      expect(model).toContain('return stripEntryForSuggestion({ sku: option.suggestionSku }, key);');
+    });
+
+    it('the component stores only what entryForOption returned, in exactly one place', () => {
+      expect(count(component, 'entryForOption(')).toBe(1);
+      expect(component).toContain('const entry = entryForOption(option);');
+      expect(count(component, 'insert(')).toBe(1);
+      expect(component).toContain("insert([entry], 'after', [-1])");
+    });
+
+    it('the component emits no other patch: an insert at the end rewrites nothing already stored', () => {
+      expect(count(component, 'onChange(')).toBe(1);
+      expect(component).toContain("onChange([setIfMissing([]), insert([entry], 'after', [-1])]);");
+      // The only names taken from the form API: no `set`, no `unset`.
+      expect(component).toContain(
+        "import { insert, setIfMissing, useClient, type ArrayOfObjectsInputProps } from 'sanity';",
+      );
+      expect(count(component, "from 'sanity'")).toBe(1);
+    });
+
+    it('neither file names an entry type or spells the synthetic prefix by hand', () => {
+      for (const [rel, code] of [
+        [MODEL, model],
+        [COMPONENT, component],
+      ] as const) {
+        for (const quote of ["'", '"', '`']) {
+          expect(code, rel).not.toContain(`_type: ${quote}`);
+          expect(code, rel).not.toContain(`_type:${quote}`);
+          expect(code, rel).not.toContain(`${quote}custom-`);
+        }
+        expect(code, rel).not.toMatch(/blogProduct|relatedProductRef/);
+      }
+      // The prefix comes from the helper's own constant.
+      expect(model).toMatch(/SYNTHETIC_SKU_PREFIX/);
+    });
+
+    it('the scanner would catch the FIX-870 mistake written into the picker', () => {
+      const broken = component.replace(
+        'const entry = entryForOption(option);',
+        "const entry = { _type: 'blogProduct', _key: key(), sku: option.suggestionSku };",
+      );
+      expect(broken).not.toBe(component);
+      expect(findStripEntryConstructions(broken).map((f) => f.kind)).toEqual(['literal']);
+    });
+
+    it('all five strip fields use the one shared picker, and the Category Override picker is not among its edits', () => {
+      const shared = read('sanity/schemas/objects/blog-products.ts');
+      expect(shared).toContain('export const productStripEntryComponents = { input: ProductStripInput };');
+      const users: [string, number][] = [
+        ['sanity/schemas/objects/blog-products.ts', 1],
+        ['sanity/schemas/objects/page-sections.ts', 1],
+        ['sanity/schemas/documents/landing-page.ts', 1],
+        ['sanity/schemas/documents/video.ts', 1],
+        ['sanity/schemas/documents/product-page.ts', 1],
+      ];
+      for (const [rel, count] of users) {
+        const uses = stripComments(read(rel)).match(/components: productStripEntryComponents,/g) ?? [];
+        expect(uses, rel).toHaveLength(count);
+      }
+      // No sixth field picked it up by accident.
+      const all = SCAN_ROOTS.flatMap(filesUnder).filter((rel) => !isTest(rel));
+      const withPicker = all.filter((rel) => /components: productStripEntryComponents,/.test(stripComments(read(rel))));
+      expect(withPicker.sort()).toEqual(users.map(([rel]) => rel).sort());
+      // The picker borrows the shared loader and ranking; it does not import
+      // (or re-export, or wrap) the Category Override picker itself.
+      expect(component).not.toMatch(/ProductPicker'/);
+      expect(model).not.toMatch(/ProductPicker'/);
+      expect(stripComments(read('sanity/components/ProductPicker.tsx'))).not.toMatch(/strip-picker|ProductStripPicker/);
+    });
   });
 
   it('the helper still imports nothing (the Studio bundle takes it as-is)', () => {

@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity';
 import {
+  productStripEntryComponents,
   productStripEntryDescription,
   productStripEntryMembers,
 } from '../objects/blog-products';
@@ -73,6 +74,7 @@ export default defineType({
       title: 'Related Products',
       type: 'array',
       of: productStripEntryMembers,
+      components: productStripEntryComponents,
       description: `Shown as a product strip under the description on the video page. ${productStripEntryDescription} The AI pre-fills SKU entries; add or remove any.`,
     }),
     // Portfolio gallery (PORT-120): the shared block in a FIXED position on

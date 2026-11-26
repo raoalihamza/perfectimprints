@@ -1249,10 +1249,12 @@
       </tr>
       <tr>
         <td><strong>Product Strip</strong></td>
-        <td>A live row of product cards on any page. Add products by <strong>Geiger SKU</strong>. The SKU field is a
-          <strong>search box</strong>: type part of a product name, SKU, or brand and click a result, no typing numbers
-          from memory (if you ever need a SKU the catalog list does not know about yet, click <em>Enter a SKU
-          manually</em> underneath). Or fill the manual title/image/link fields for a non-Geiger product. Prices,
+        <td>A live row of product cards on any page. Add products with the <strong>search box at the top of the
+          Products list</strong>: type once, then click each product you want; Geiger products and your own Product
+          Pages are in the same list and it stays open while you keep clicking (see <a
+            href="#adding-products">Adding products to a product row</a>). <strong>Add item</strong> is still there
+          for a manual title/image/link card for a non-Geiger product, or to type a SKU the catalog list does not know
+          about yet. Prices,
           images, and affiliate links pull from the catalog automatically, so nothing goes stale. You can also add one of your own <strong>Product
             Pages</strong> (the card links to its <code>/products/…</code> page on your site) or <strong>Custom
             Products</strong> (the card links to its external URL) - pick the "Custom Product / Product Page" entry
@@ -1458,6 +1460,43 @@
       your site) or <strong>Custom Products</strong> (the card links to its external URL), with the title, price, and
       image pulled live from the document.</p>
 
+    <h4 id="adding-products">Adding products to a product row (search once, keep clicking)</h4>
+    <p>Every product row has a <strong>search box at the top of its Products list</strong>. It works like the
+      "Added SKUs" box on a Category Override: after you pick a product the results stay open, so you keep clicking
+      without typing the search again.</p>
+    <ol class="steps">
+      <li>Click in the search box and type part of a product name, a SKU, or a brand (for example <em>pens</em>).</li>
+      <li>The results come in two groups in one list: <strong>Your products</strong> first (your own Product Pages
+        and Custom Products, each with a green label) and then <strong>Geiger products</strong> (grey label), so you
+        can always tell which is which.</li>
+      <li>Click a product. It is added to the end of the row at once, its line turns grey and says
+        <strong>Added</strong>, and the results and your search text <strong>stay exactly where they are</strong>.
+        In the list below it appears <strong>by its product name</strong>, with the SKU underneath.</li>
+      <li>Click the next one, and the next. For something different just type a new search; the cursor is still in
+        the box.</li>
+    </ol>
+    <ul>
+      <li><strong>Where it is:</strong> the product rows inside a blog post, the Product Strip section on a page,
+        Related products on a landing page, Related Products on a video, and Related products on a Product Page.
+        It is the same box in all five.</li>
+      <li><strong>Already in the row:</strong> a product you have added shows <strong>Added</strong> and cannot be
+        added a second time by mistake.</li>
+      <li><strong>Not published yet:</strong> one of your Product Pages that is still a draft is listed with that
+        label and cannot be added until you publish it (a draft could not show on the site anyway).</li>
+      <li><strong>Typing a Geiger SKU</strong> also shows your own Product Page for that item when its Item / SKU
+        number matches, so you can pick your page instead of the plain Geiger card.</li>
+      <li><strong>The list shows names now.</strong> A Geiger product used to show in the list as just its SKU
+        number. It now shows the product's name with the SKU under it, on rows you built before as well as new ones.
+        For a moment after you open a document a row may still show the number, then it changes to the name. If a
+        row stays a number, that SKU is not in the current catalog list (the product may have been discontinued).</li>
+      <li><strong>The list works as before.</strong> Drag to reorder, open an entry, or remove it as
+        before. <strong>Add item</strong> is still there for a manual card (your own title, image and link), or to
+        type a SKU the catalog list does not know yet.</li>
+      <li><strong>A Product Page you published a moment ago</strong> shows up in the search once you close and
+        reopen the document (the box reads your products when you first use it).</li>
+      <li>Nothing about rows you built before has changed, and they do not need to be redone.</li>
+    </ul>
+
     <h4>CTA Heading (fix the "Order Custom … Today" wording)</h4>
     <p>At the bottom of every post the site shows an <strong>"Order Custom [category] Today"</strong> call-to-action
       block, with the topic taken automatically from the post's <em>first category name</em> - which reads wrong when
@@ -1528,8 +1567,8 @@
         meta title, meta description, excerpt, body, and the slug if there is none. Anything you have already written
         is kept, and it never changes your title. A window at the end lists what it filled in and what it kept.</li>
       <li><strong>Review everything:</strong> edit the body text; swap or remove products in the product rows (each row
-        is a Products Block you can edit: add by SKU using the search-and-pick box, add one of your own Product Pages /
-        Custom Products, or delete entries); check the internal links the AI
+        is a Products Block you can edit: use the search box at the top of its list to add Geiger products and your
+        own Product Pages / Custom Products, several at a time, or delete entries); check the internal links the AI
         <strong>placed into the text automatically</strong> (up to about six, on words that name what they link to,
         opening in the same tab; they show as normal links - edit or remove any you do not
         want, and the <strong>Suggested Internal Links</strong> list records everything it found and says which were
@@ -1753,8 +1792,11 @@
         set a <strong>Custom Thumbnail</strong> and open the published page once to check the player actually appears.</p>
     </div>
     <p>Each video can also carry a <strong>Related Products</strong> list - it shows as a row of product cards under
-      the description on the video's page. Add products by Geiger SKU, fill the manual title/image/link fields for a
-      non-Geiger product, or - pick the "Custom Product / Product Page" entry - add one of your own <strong>Product
+      the description on the video's page. Use the <strong>search box at the top of the list</strong> to add several
+      products in one go: type once, click each one, and the list stays open (see <a href="#adding-products">Adding
+        products to a product row</a>). It lists Geiger products and your own products together. With <strong>Add
+        item</strong> you can still fill the manual title/image/link fields for a non-Geiger product, or - pick the
+      "Custom Product / Product Page" entry - add one of your own <strong>Product
         Pages</strong> (the card links to its <code>/products/…</code> page on your site) or <strong>Custom
         Products</strong> (the card links to its external URL), with title, price, and image pulled live from the
       document. The AI helper below pre-fills this list for you (with SKU entries).</p>
@@ -2087,8 +2129,8 @@
       <span class="label">Always review AI text</span>
       <p>The AI writes a first draft, not a final page. Read it before publishing - especially any local claims - and
         check the product row fits the topic (if nothing sufficiently relevant was found, the row is simply left out;
-        you can add products yourself under <strong>Related products</strong> - by SKU, or one of your own Product
-        Pages / Custom Products).</p>
+        you can add products yourself under <strong>Related products</strong> with the search box at the top of
+        the list - Geiger products or your own Product Pages / Custom Products, several at a time).</p>
     </div>
 
     <p class="backtop"><a href="#top">↑ Back to top</a></p>
@@ -2257,8 +2299,9 @@
         <strong>different from "Related category"</strong> below, which only fills the Related Products carousel - it
         does not put the product on any category page.</li>
       <li><strong>Related products, videos &amp; blogs:</strong> pick a related category and/or a few keywords and the
-        Related Products carousel fills itself with matching products. Anything you add manually (a Geiger product by
-        SKU, one of your Custom Products, or another Product Page) is pinned to the front. Below Related Products the
+        Related Products carousel fills itself with matching products. Anything you add manually (a Geiger product,
+        one of your Custom Products, or another Product Page; the search box at the top of the list adds several at a
+        time, see <a href="#adding-products">Adding products to a product row</a>) is pinned to the front. Below Related Products the
         page also shows a <strong>"Related Videos"</strong> strip and a <strong>"Related Blogs"</strong> strip: they
         fill automatically from the same keywords, and the <strong>Related videos / Related blogs</strong> fields let
         you hand-pick which ones appear (your picks come first). No matches → the strip simply doesn't render.</li>
