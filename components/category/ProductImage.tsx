@@ -16,6 +16,17 @@ interface ProductImageProps {
    */
   sizes?: string;
   className?: string;
+  /**
+   * UX-310: a larger copy of the same picture, and the media query at which
+   * the card is laid out wide enough to want it. Passed ONLY by a product
+   * strip (StripCardGrid, through ProductCard); every other grid passes
+   * neither, and the markup is then exactly the single `<img>` it always was.
+   * Chosen by breakpoint, not by screen density, on purpose: a phone, where a
+   * strip card is the same size as every other card on the site, keeps the
+   * same 275px request.
+   */
+  largeSrc?: string;
+  largeMedia?: string;
 }
 
 const PLACEHOLDER_SRC = '/placeholder-product.svg';
@@ -33,11 +44,13 @@ export function ProductImage({
   priority = false,
   sizes = DEFAULT_SIZES,
   className,
+  largeSrc,
+  largeMedia,
 }: ProductImageProps) {
   const [failed, setFailed] = useState(false);
   const finalSrc = failed ? PLACEHOLDER_SRC : src;
 
-  return (
+  const image = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={finalSrc}
@@ -57,4 +70,20 @@ export function ProductImage({
       }}
     />
   );
+
+  // UX-310: the larger copy rides in a <source>, so the <img> above keeps the
+  // default request as its own `src` (the fallback, and what every width
+  // outside `largeMedia` loads). `contents` takes the <picture> box out of the
+  // layout, so the image sizes against the card's square exactly as a bare
+  // <img> does. Once the image has failed, the placeholder is rendered alone:
+  // a <source> left in place would keep overriding it.
+  if (largeSrc && largeMedia && !failed) {
+    return (
+      <picture className="contents">
+        <source media={largeMedia} srcSet={largeSrc} />
+        {image}
+      </picture>
+    );
+  }
+  return image;
 }

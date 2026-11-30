@@ -2,11 +2,40 @@ import Link from 'next/link';
 import { affiliateUrl } from '@/lib/affiliate-url';
 import { cn } from '@/lib/utils';
 import type { GeigerProduct } from '@/lib/product-types';
+import type { StripCardAccent } from '@/lib/products/strip-layout';
 import { ProductImage } from './ProductImage';
 
 interface ProductCardProps {
   product: GeigerProduct;
   priority?: boolean;
+  /**
+   * UX-310 strip options. A product strip (StripCardGrid) lays its cards out
+   * by how many there are, and a card that is laid out larger must look
+   * larger. These three are how it says so, and NOTHING ELSE PASSES THEM: the
+   * category grids, the home rails, the aggregators, brand pages, search and
+   * the product-page carousel give the card a product and nothing more, and
+   * for them the markup below is byte for byte what it was before UX-310
+   * (ProductCard.test.tsx holds that markup; do not change a default here).
+   */
+  /** Placement classes for the card's own root element. */
+  className?: string;
+  /** Extra text classes so a larger card's title and price scale with it. */
+  accent?: StripCardAccent;
+  /** A larger copy of the image and the media query at which to use it. */
+  largeImage?: { src: string; media: string } | null;
+}
+
+const CARD_CLASS =
+  'group flex flex-col overflow-hidden rounded border border-border bg-brand-white transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2';
+const BODY_CLASS = 'flex flex-1 flex-col gap-2 p-4';
+const TITLE_CLASS =
+  'line-clamp-2 min-h-[2.6em] text-sm font-medium leading-snug text-text-primary group-hover:text-brand-red';
+const META_CLASS = 'text-xs text-text-muted';
+const PRICE_CLASS = 'text-base font-semibold text-brand-ink';
+
+/** The default class, or the default plus a strip's extra classes. Never reorders the default. */
+function withExtra(base: string, extra: string | undefined): string {
+  return extra ? `${base} ${extra}` : base;
 }
 
 const IMAGE_W = 275;
@@ -39,7 +68,13 @@ function pickRibbon(product: GeigerProduct): { label: string; className: string 
   return null;
 }
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
+export function ProductCard({
+  product,
+  priority = false,
+  className,
+  accent,
+  largeImage,
+}: ProductCardProps) {
   // Products with an internal detail page (Sanity productPage docs, P2-CP-001)
   // link to /products/<slug> in the SAME tab with no sponsored rel. Everything
   // else (scraped Geiger + customProduct) keeps the affiliate behavior exactly
@@ -60,8 +95,14 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const itemNumber =
     product.sku && !product.sku.startsWith('custom-') ? product.sku : null;
 
-  const cardClassName =
-    'group flex flex-col overflow-hidden rounded border border-border bg-brand-white transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2';
+  const cardClassName = withExtra(CARD_CLASS, className);
+  // ProductImage is a client component, so every prop it is given is written
+  // into the page's flight payload, an undefined one included. The two UX-310
+  // props are therefore ADDED only when a strip asked for a larger image, never
+  // passed as undefined: that is what keeps a category page's payload the same.
+  const largeImageProps = largeImage
+    ? { largeSrc: largeImage.src, largeMedia: largeImage.media }
+    : null;
 
   const cardInner = (
     <>
@@ -74,6 +115,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             height={IMAGE_H}
             priority={priority}
             className="h-full w-full object-contain p-3 transition-transform duration-200 group-hover:scale-105"
+            {...largeImageProps}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-text-muted">
@@ -99,22 +141,22 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="line-clamp-2 min-h-[2.6em] text-sm font-medium leading-snug text-text-primary group-hover:text-brand-red">
+      <div className={withExtra(BODY_CLASS, accent?.body)}>
+        <h3 className={withExtra(TITLE_CLASS, accent?.title)}>
           {product.name}
         </h3>
 
         {itemNumber && (
-          <p className="text-xs text-text-muted">Item # {itemNumber}</p>
+          <p className={withExtra(META_CLASS, accent?.meta)}>Item # {itemNumber}</p>
         )}
 
         <div className="mt-auto flex items-end justify-between gap-2">
           <div className="flex flex-col">
             {price && (
-              <span className="text-base font-semibold text-brand-ink">{price}</span>
+              <span className={withExtra(PRICE_CLASS, accent?.price)}>{price}</span>
             )}
             {product.min_qty != null && (
-              <span className="text-xs text-text-muted">Min Qty: {product.min_qty}</span>
+              <span className={withExtra(META_CLASS, accent?.meta)}>Min Qty: {product.min_qty}</span>
             )}
           </div>
         </div>

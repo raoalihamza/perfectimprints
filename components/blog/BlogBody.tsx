@@ -144,7 +144,10 @@ function buildComponents(
               {v.heading}
             </h2>
           )}
-          <StripCardGrid cards={cards} />
+          {/* The blog column shares the row with the sidebar from 1024px, so
+              the grid is told: it decides when a card asks for its larger
+              image (UX-310), nothing else. */}
+          <StripCardGrid cards={cards} column="blog" />
         </section>
       );
     },

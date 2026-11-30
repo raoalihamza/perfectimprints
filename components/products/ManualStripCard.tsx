@@ -1,5 +1,11 @@
 import { urlForRenderImage } from '@/lib/sanity/client';
 import type { ManualStripCardData } from '@/lib/products/strip-cards';
+import type { StripCardAccent } from '@/lib/products/strip-layout';
+
+/** The card's own class, or that plus a strip's extra classes. */
+function withExtra(base: string, extra: string | undefined): string {
+  return extra ? `${base} ${extra}` : base;
+}
 
 /**
  * The manual title/image/url fallback card a product strip renders for an
@@ -9,8 +15,22 @@ import type { ManualStripCardData } from '@/lib/products/strip-cards';
  * renderers cannot drift. Its data comes pre-decided from
  * `resolveStripCards` (affiliate rewrite, internal/external, title fallback);
  * this component only lays it out.
+ *
+ * UX-310: `className` places the card in the strip's grid and `accent` scales
+ * its title with the card, the same two options ProductCard takes from the
+ * same layout (lib/products/strip-layout.ts). Its image was already requested
+ * at 550px, which is as large as any strip lays a card out, so it asks for
+ * nothing more.
  */
-export function ManualStripCard({ card }: { card: ManualStripCardData }) {
+export function ManualStripCard({
+  card,
+  className,
+  accent,
+}: {
+  card: ManualStripCardData;
+  className?: string;
+  accent?: StripCardAccent;
+}) {
   const { title, image, href, isExternal } = card;
   const imageSrc = image?.asset
     ? urlForRenderImage(image).width(550).height(550).fit('crop').url()
@@ -32,15 +52,22 @@ export function ManualStripCard({ card }: { card: ManualStripCardData }) {
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="line-clamp-2 min-h-[2.6em] text-sm font-medium leading-snug text-text-primary group-hover:text-brand-red">
+      <div className={withExtra('flex flex-1 flex-col gap-2 p-4', accent?.body)}>
+        <h3
+          className={withExtra(
+            'line-clamp-2 min-h-[2.6em] text-sm font-medium leading-snug text-text-primary group-hover:text-brand-red',
+            accent?.title,
+          )}
+        >
           {title}
         </h3>
       </div>
     </>
   );
-  const cardClassName =
-    'group flex flex-col overflow-hidden rounded border border-border bg-brand-white transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2';
+  const cardClassName = withExtra(
+    'group flex flex-col overflow-hidden rounded border border-border bg-brand-white transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2',
+    className,
+  );
   if (!href) {
     return <div className={cardClassName}>{cardInner}</div>;
   }
