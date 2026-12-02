@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { SearchResultRow } from '@/components/search/SearchResultRow';
 import { SearchEmptyCTA } from '@/components/search/SearchEmptyCTA';
 import { useResultNavigation } from '@/components/search/useResultNavigation';
+import { useSearchLogSession } from '@/components/search/useSearchLog';
 import { prefetchSearchIndex, search, type SearchResult } from '@/lib/search/load-index';
-import { SEARCH_GROUP_ORDER, orderedSearchGroups } from '@/lib/search/group-order';
+import { SEARCH_GROUP_ORDER, groupSearchResults } from '@/lib/search/group-order';
 import type { SearchItemType } from '@/lib/search/types';
 
 const SEARCH_PLACEHOLDER =
@@ -62,6 +63,10 @@ export function SearchBox({
 }: SearchBoxProps) {
   const router = useRouter();
   const { navigate } = useResultNavigation();
+  // SEARCH-400: records the search when it ends (fire and forget, never awaited).
+  const log = useSearchLogSession();
+  /** The query the results on screen belong to, and how many there were. */
+  const shownRef = useRef<{ query: string; found: number; titles: string[] } | null>(null);
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -84,18 +89,7 @@ export function SearchBox({
   // `priorityType` (Q-180) lifts one group to the front; everything else keeps
   // its default position. Which items match, and how many, never changes - the
   // ordering rule itself lives in lib/search/group-order.ts (pure, tested).
-  const { sections, ordered } = useMemo(() => {
-    const groups = orderedSearchGroups(priorityType);
-    const secs: { heading: string; type: SearchItemType; startIndex: number; items: SearchResult[] }[] = [];
-    const flat: SearchResult[] = [];
-    for (const g of groups) {
-      const items = results.filter((r) => r.type === g.type).slice(0, g.cap);
-      if (items.length === 0) continue;
-      secs.push({ heading: g.heading, type: g.type, startIndex: flat.length, items });
-      flat.push(...items);
-    }
-    return { sections: secs, ordered: flat };
-  }, [results, priorityType]);
+  const { sections, ordered } = useMemo(() => groupSearchResults(results, priorityType), [results, priorityType]);
 
   const hasResults = ordered.length > 0;
   const seeAllIndex = ordered.length; // the "See all results" row
@@ -107,6 +101,7 @@ export function SearchBox({
       setResults([]);
       setLoading(false);
       setActiveIndex(-1);
+      shownRef.current = null;
       return;
     }
     setLoading(true);
@@ -131,6 +126,10 @@ export function SearchBox({
           if (id !== reqId.current) return;
           setResults(res);
           setActiveIndex(-1);
+          // SEARCH-401: the names the visitor sees first, in the dropdown's own order.
+          const titles = groupSearchResults(res, priorityType).ordered.slice(0, 2).map((r) => r.title);
+          shownRef.current = { query: trimmed, found: res.length, titles };
+          log.shown(trimmed, res.length, titles);
         })
         .catch(() => {
           if (id !== reqId.current) return;
@@ -141,23 +140,34 @@ export function SearchBox({
         });
     }, DEBOUNCE_MS);
     return () => clearTimeout(t);
-  }, [trimmed, priorityType]);
+  }, [trimmed, priorityType, log]);
 
   // Close on outside pointer-down.
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        log.end();
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [open]);
+  }, [open, log]);
 
   const goToSearchPage = useCallback(() => {
     if (!trimmed) return;
     setOpen(false);
+    // The results page records this search itself, with what it found.
+    log.handOff();
     router.push(`/search?q=${encodeURIComponent(trimmed)}`);
-  }, [router, trimmed]);
+  }, [router, trimmed, log]);
+
+  /** A suggestion was chosen: record the search with what was clicked. */
+  const logPick = (item: SearchResult) => {
+    const shown = shownRef.current;
+    log.pick(shown?.query ?? trimmed, shown?.found ?? results.length, item);
+  };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
@@ -172,6 +182,7 @@ export function SearchBox({
       e.preventDefault();
       if (hasResults && activeIndex >= 0 && activeIndex < ordered.length) {
         setOpen(false);
+        logPick(ordered[activeIndex]);
         navigate(ordered[activeIndex]);
       } else {
         goToSearchPage();
@@ -180,6 +191,7 @@ export function SearchBox({
       if (open) {
         e.preventDefault();
         setOpen(false);
+        log.end();
       }
     }
   };
@@ -195,6 +207,10 @@ export function SearchBox({
       onSubmit={(e) => {
         e.preventDefault();
         goToSearchPage();
+      }}
+      onBlur={(e) => {
+        // Focus left the search box and its dropdown altogether: the search ended.
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) log.end();
       }}
       className={`relative ${className ?? ''}`}
     >
@@ -214,10 +230,15 @@ export function SearchBox({
           autoComplete="off"
           value={query}
           placeholder={placeholder}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            log.input(e.target.value);
+          }}
           onFocus={() => {
             setOpen(true);
             prefetchSearchIndex();
+            const shown = shownRef.current;
+            if (shown && shown.query === trimmed) log.resume(shown.query, shown.found, shown.titles);
           }}
           onKeyDown={onKeyDown}
         />
@@ -231,6 +252,15 @@ export function SearchBox({
           id={listboxId}
           role="listbox"
           aria-label="Search results"
+          onAuxClick={(e) => {
+            // SEARCH-401: a middle-click opens a suggestion in a new tab without
+            // a click event, so the row's own handler never sees it. Caught here,
+            // on the dropdown, so the row component stays exactly as it was.
+            if (e.button !== 1) return;
+            const row = (e.target as Element | null)?.closest?.('a[role="option"]');
+            const i = row ? ordered.findIndex((_, j) => optionId(j) === row.id) : -1;
+            if (i >= 0) logPick(ordered[i]);
+          }}
           className={`absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-lg border border-border bg-white shadow-xl ${panelClassName ?? ''}`}
         >
           {hasResults ? (
@@ -249,7 +279,10 @@ export function SearchBox({
                           item={item}
                           active={i === activeIndex}
                           optionId={optionId(i)}
-                          onActivate={() => setOpen(false)}
+                          onActivate={() => {
+                            setOpen(false);
+                            logPick(item);
+                          }}
                         />
                       );
                     })}

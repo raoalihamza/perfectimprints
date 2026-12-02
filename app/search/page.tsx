@@ -4,6 +4,7 @@ import { SearchPageForm } from '@/components/search/SearchPageForm';
 import { SearchAlsoMatching } from '@/components/search/SearchAlsoMatching';
 import { SearchFacetedResults } from '@/components/search/SearchFacetedResults';
 import { SearchEmptyCTA } from '@/components/search/SearchEmptyCTA';
+import { SearchLogScope } from '@/components/search/SearchLogScope';
 import { searchProducts } from '@/lib/search/server-search';
 import { buildSearchFacets } from '@/lib/search/build-facets';
 import { buildHiddenSkuSet } from '@/lib/search/hidden-skus';
@@ -75,7 +76,9 @@ export default async function SearchPage({ searchParams }: Props) {
       </div>
 
       {query ? (
-        <div className="mt-8">
+        // SEARCH-400: the same div as before; it also records this search and
+        // what is clicked in it (components/search/SearchLogScope.tsx).
+        <SearchLogScope className="mt-8" query={query} found={products.length} shown={products.slice(0, 2).map((p) => p.name)}>
           {/* Categories / brands / blogs that match — client-side over the same index. */}
           <SearchAlsoMatching query={query} />
 
@@ -84,7 +87,7 @@ export default async function SearchPage({ searchParams }: Props) {
           ) : (
             <SearchEmptyCTA query={query} variant="block" />
           )}
-        </div>
+        </SearchLogScope>
       ) : (
         <p className="mt-8 text-text-muted">
           Start typing above to search products, categories, brands, and blog posts.

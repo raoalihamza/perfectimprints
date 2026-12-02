@@ -353,6 +353,7 @@
         <li><a href="#portfolio">Portfolio Gallery (show off your work)</a></li>
         <li><a href="#blog-topics">Blog Topics (what the blog engine would write about)</a></li>
         <li><a href="#blog-engine">Automatic blog posts (the engine writes two a night)</a></li>
+        <li><a href="#search-history">Search History (what people looked for and did not find)</a></li>
         <li><a href="#connect">How everything connects</a></li>
         <li><a href="#tasks">Common tasks (quick reference)</a></li>
         <li><a href="#warnings">Important warnings</a></li>
@@ -3660,7 +3661,89 @@
     <p class="backtop"><a href="#top">↑ Back to top</a></p>
 
     <!-- ============================================================ -->
-    <h2 id="connect">30. How everything connects</h2>
+    <h2 id="search-history">30. Search History (what people looked for and did not find)</h2>
+    <p>Every time somebody uses the search box on your website, the site now makes a note of what they typed and
+      whether they clicked anything it showed them. The <strong>Search History</strong> tab at the top of the Studio
+      (next to Blog Topics) shows you those notes. Its job is to tell you what people came looking for that your site
+      does not have yet.</p>
+
+    <h3>Look at the first list: "Searched, but nobody clicked anything"</h3>
+    <p>This is the list to read. Each line is something people searched for and then left without clicking any of the
+      results. Next to each line you see:</p>
+    <ul>
+      <li><strong>Searched</strong>: how many times people searched for it.</li>
+      <li><strong>Nobody clicked</strong>: how many of those searches ended without a click.</li>
+      <li><strong>What the search showed</strong>: the first one or two things your site offered them. This is often
+        the answer: somebody searched for <em>neon signs</em>, the site showed them champagne glasses, and they left.
+        "No matches" means the site found nothing at all.</li>
+      <li><strong>What they clicked, when they did</strong>: if some people did click, what they chose.</li>
+    </ul>
+    <p>The lines at the top are the most likely gaps in your catalogue: things searched for again and again where most
+      people did not click anything. Something searched eight times with one click comes before something searched once
+      with none. If a line keeps coming back, it is worth adding: a Product Page, a Custom Product, a category, or a blog
+      post about it.</p>
+
+    <h3>What "nobody clicked" means, exactly</h3>
+    <p>A search counts as "nobody clicked" when the person who made it did not click any of the results it showed them;
+      this is noted for each search in that visitor's own browser, not worked out from daily totals, but it cannot see
+      someone who read the results without clicking, or who opened one with a right-click.</p>
+    <p>So a "nobody clicked" line does not prove the site failed them; sometimes the answer was right there in the list
+      and they simply phoned you instead. That is why one line on its own means little, and the same search coming back
+      several times means a lot.</p>
+
+    <h3>The two lists underneath</h3>
+    <ul>
+      <li><strong>Searches that found nothing</strong> (in red): searches your site had no answer for at all. Your
+        site's search is forgiving and shows <em>something</em> for almost anything typed, so this list stays short; it
+        catches only the plainest gaps.</li>
+      <li><strong>Everything people searched for</strong>: every search, most searched first, for when you want the
+        whole picture.</li>
+    </ul>
+    <p>Use <strong>Last 7 days / Last 30 days / Last 90 days</strong> to change the period, and
+      <strong>Refresh</strong> to see searches made since you opened the tab. A search shows up a few seconds after
+      somebody makes it.</p>
+
+    <h3>What counts as one search</h3>
+    <ul>
+      <li>One visitor looking for one thing counts once: typing a word, looking at the suggestions, pressing Enter on
+        it and clicking a result is <strong>one</strong> search, not three. Coming back to the same search within half
+        an hour does not count it again, and clicking two results of the same search is still one search that got a
+        click.</li>
+      <li>Spellings that differ only in capitals, plurals or spacing are one line: <em>koozie</em>, <em>Koozies</em>
+        and <em>koozies</em> are counted together, and the line shows the spelling people typed most (the others are
+        listed under it as "also typed"). Different spellings of a word (<em>koozie</em> and <em>coozie</em>) and
+        different word order stay separate lines, on purpose.</li>
+      <li>Searches from Google's robots and other automatic visitors are not counted, and neither are your own test
+        searches on the staging site (see below).</li>
+    </ul>
+
+    <h3>What is never kept</h3>
+    <p>Nothing about the visitor: no name, no email, no IP address, no computer details. If somebody types an email
+      address, a phone number or a web address into the search box, it is <strong>not stored at all</strong>; neither
+      is rude language. Only the words of the search are kept, with how many times it happened, whether it got a click,
+      and the names of your own products it showed.</p>
+
+    <h3>Live site and staging</h3>
+    <p>The tab shows your <strong>live site</strong>. The button <strong>Staging (test searches)</strong> switches to
+      the searches made on the test site (dev.perfectimprints.com), which is where Ali tries things; those never mix
+      into your live list.</p>
+
+    <h3>Be patient for the first few weeks</h3>
+    <p>Most visitors arrive from Google straight onto the right page and never use the search box, so expect a
+      handful of searches a week, not hundreds. The lists start empty on the day this went live and only fill from
+      then on. <strong>Give it a month before reading much into them, and do not act on a line that appeared only
+      once</strong> (those are greyed out). A search that keeps coming back with nobody clicking is the one to act
+      on; the 90-day view is the best place to spot those.</p>
+
+    <h3>If you see a note about a daily limit</h3>
+    <p>To protect the site from being flooded, it records at most 300 searches a day. A real day never comes close.
+      If the tab ever says the limit was reached, the search box itself kept working for visitors; only the notes
+      stopped for the rest of that day. Tell Ali if it happens.</p>
+
+    <p class="backtop"><a href="#top">↑ Back to top</a></p>
+
+    <!-- ============================================================ -->
+    <h2 id="connect">31. How everything connects</h2>
     <p>A quick mental map of what drives what:</p>
     <ul>
       <li><strong>Global Settings</strong> drives the header and footer of <em>every</em> page (contact details, social
@@ -3712,7 +3795,7 @@
     <p class="backtop"><a href="#top">↑ Back to top</a></p>
 
     <!-- ============================================================ -->
-    <h2 id="tasks">31. Common tasks (quick reference)</h2>
+    <h2 id="tasks">32. Common tasks (quick reference)</h2>
     <table>
       <tr>
         <th>I want to…</th>
@@ -3727,6 +3810,11 @@
         <td>Add or update many products at once from a spreadsheet</td>
         <td>Bulk Upload tab &rsaquo; download the template, fill it, Preview, Apply (see <a
             href="#bulk-upload">section 23</a>)</td>
+      </tr>
+      <tr>
+        <td>See what people searched for on my site and did not find</td>
+        <td>Search History tab &rsaquo; read the first list, "Searched, but nobody clicked anything" (see <a
+            href="#search-history">section 30</a>)</td>
       </tr>
       <tr>
         <td>Show off a job I produced (a photo of finished work)</td>
@@ -3926,7 +4014,7 @@
     <p class="backtop"><a href="#top">↑ Back to top</a></p>
 
     <!-- ============================================================ -->
-    <h2 id="warnings">32. Important warnings (keep these in mind)</h2>
+    <h2 id="warnings">33. Important warnings (keep these in mind)</h2>
 
     <div class="callout danger">
       <span class="label">1. Always review products before publishing a pushed category</span>

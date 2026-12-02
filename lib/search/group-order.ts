@@ -37,3 +37,31 @@ export function orderedSearchGroups(priorityType?: SearchItemType): SearchGroupD
     ...SEARCH_GROUP_ORDER.filter((g) => g.type !== priorityType),
   ];
 }
+
+export interface GroupedSearchResults<T> {
+  sections: { heading: string; type: SearchItemType; startIndex: number; items: T[] }[];
+  /** The flat list in display order: what the keyboard walks and what is on screen. */
+  ordered: T[];
+}
+
+/**
+ * Results grouped into the dropdown's sections, in display order (moved here
+ * from SearchBox's own memo, unchanged, by SEARCH-401 so the search log can
+ * name the results the visitor actually saw first without a second copy of
+ * the rule).
+ */
+export function groupSearchResults<T extends { type: SearchItemType }>(
+  results: T[],
+  priorityType?: SearchItemType,
+): GroupedSearchResults<T> {
+  const groups = orderedSearchGroups(priorityType);
+  const sections: GroupedSearchResults<T>['sections'] = [];
+  const ordered: T[] = [];
+  for (const g of groups) {
+    const items = results.filter((r) => r.type === g.type).slice(0, g.cap);
+    if (items.length === 0) continue;
+    sections.push({ heading: g.heading, type: g.type, startIndex: ordered.length, items });
+    ordered.push(...items);
+  }
+  return { sections, ordered };
+}

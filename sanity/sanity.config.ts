@@ -19,6 +19,7 @@ import { pushCategoryTool } from './tools/push-category-tool';
 import { siteRefreshTool } from './tools/site-refresh-tool';
 import { bulkImportTool } from './tools/bulk-import-tool';
 import { blogTopicsTool } from './tools/blog-topics-tool';
+import { searchHistoryTool } from './tools/search-history-tool';
 import { projectId, dataset, apiVersion } from './env';
 
 export default defineConfig({
@@ -43,7 +44,9 @@ export default defineConfig({
   //  • "Blog Topics" (AUTO-110) — the blog opportunity pool from Search
   //    Console with the cannibalization guard, the negative keyword screen and
   //    a generate-draft button per topic. Nothing in it runs on its own.
-  tools: (prev) => [...prev, pushCategoryTool, siteRefreshTool, bulkImportTool, blogTopicsTool],
+  //  • "Search History" (SEARCH-400): what visitors typed into the site's
+  //    search box, the searches that found nothing first. Read only.
+  tools: (prev) => [...prev, pushCategoryTool, siteRefreshTool, bulkImportTool, blogTopicsTool, searchHistoryTool],
   schema: {
     types: schemaTypes,
   },
