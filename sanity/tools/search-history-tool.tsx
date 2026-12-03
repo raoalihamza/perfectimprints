@@ -176,7 +176,7 @@ function SearchHistoryComponent() {
   return (
     <div style={page}>
       <div>
-        <h1 style={{ fontSize: 22, margin: 0 }}>Search History</h1>
+        <h1 style={{ fontSize: 22, margin: 0, color: FG }}>Search History</h1>
         <p style={{ color: MUTED, fontSize: 14, margin: '6px 0 0' }}>
           What visitors typed into the search box on your site. Read the first list: searches where people looked and
           left without clicking anything. Those are the likeliest things your site is missing.
@@ -319,7 +319,7 @@ function SearchHistoryComponent() {
           </section>
 
           <section>
-            <h2 style={{ fontSize: 17, margin: '4px 0 8px' }}>Everything people searched for</h2>
+            <h2 style={{ fontSize: 17, margin: '4px 0 8px', color: FG }}>Everything people searched for</h2>
             {summary.searched.length === 0 ? (
               <p style={{ fontSize: 14, color: MUTED, margin: 0 }}>Nothing to show yet.</p>
             ) : (
